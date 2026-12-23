@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twibbon Panitia — Exposure 7.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ocean-deep: #0b3c5d;
+      --ocean-mid: #16697a;
+      --ocean-bright: #2e8bc0;
+      --ocean-foam: #e8f6fb;
+      --sand-gold: #f4c95d;
+      --ink: #12263a;
+      --muted: #4b657d;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--ocean-foam);
+      color: var(--ink);
+      line-height: 1.6;
+      padding: 28px 16px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-family: "Montserrat", sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      color: var(--ocean-deep);
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(11, 60, 93, 0.08);
+      border: 1px solid rgba(11, 60, 93, 0.1);
+      margin-bottom: 20px;
+    }
+
+    /* Generator Twibbon */
+    .twibbon-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .preview-wrap {
+      text-align: center;
+    }
+
+    #twibbon-canvas {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--ocean-foam);
+      border: 2px dashed rgba(11, 60, 93, 0.25);
+      cursor: grab;
+      touch-action: none;
+      display: block;
+      margin: 0 auto;
+    }
+
+    #twibbon-canvas:active {
+      cursor: grabbing;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    h2 {
+      font-family: "Montserrat", sans-serif;
+      font-size: 1.2rem;
+      color: var(--ocean-deep);
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--sand-gold);
+      color: var(--ocean-deep);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ocean-deep);
+      border: 1.5px solid rgba(11, 60, 93, 0.3);
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      margin-bottom: 6px;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--ocean-bright);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--ocean-mid);
+      font-weight: 600;
+    }
+
+    /* Caption */
+    .caption-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .caption-box {
+      background: #f4f9fc;
+      border: 1px dashed rgba(11, 60, 93, 0.25);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ocean-deep);
+      color: #fff3d6;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 680px) {
+      .twibbon-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="header">
+      <h1>Twibbon Panitia Exposure 7.0</h1>
+      <p>Set the Sail, Ride the Wave • IKABEQI Sragen</p>
+    </header>
+
+    <!-- Generator Twibbon -->
+    <section class="card">
+      <div class="twibbon-grid">
+        <div class="preview-wrap">
+          <canvas id="twibbon-canvas" width="1080" height="1080" aria-label="Pratinjau Twibbon Panitia"></canvas>
+          <p class="hint">Geser foto dengan jari/mouse & atur zoom di bawah</p>
+        </div>
+
+        <div>
+          <h2>Pasang Foto Twibbon</h2>
+          <p class="sub">Pilih fotomu dari galeri, sesuaikan posisinya di belakang frame, lalu simpan hasilnya.</p>
+
+          <label for="twibbon-upload" class="btn btn-primary btn-full">
+            Pilih Foto dari Galeri
+          </label>
+          <input type="file" id="twibbon-upload" accept="image/*" hidden />
+
+          <div class="control-group">
+            <label for="twibbon-zoom">Zoom Foto: <span id="zoom-value">100%</span></label>
+            <input type="range" id="twibbon-zoom" min="0.5" max="2.5" step="0.01" value="1" />
+          </div>
+
+          <div class="actions">
+            <button id="twibbon-reset" class="btn btn-outline" type="button">Reset Posisi</button>
+            <button id="twibbon-download" class="btn btn-primary" type="button" disabled>
+              Simpan Twibbon (.PNG)
+            </button>
+          </div>
+          <p id="twibbon-status" class="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Caption Panitia -->
+    <section class="card">
+      <div class="caption-header">
+        <div>
+          <h2>Caption Twibbon Panitia</h2>
+          <p class="sub" style="margin-bottom: 0;">Ganti bagian di dalam tanda kurung <code>[...]</code> dengan data dirimu.</p>
+        </div>
+        <button id="copy-caption-btn" class="btn btn-primary" type="button">
+          Salin Caption
+        </button>
+      </div>
+      <pre id="twibbon-caption" class="caption-box">HOLA, FELLOW SAILORS❗ 🌊
+
+Hey there, I'm [Nama Lengkap] from [Divisi] — proud to be part of the crew behind Exposure 7.0! 🐬✨
+
+Ready to set sail, guide the journey, and bring this wave of inspiration to life? I'm excited to collaborate, share stories, and help our juniors explore the amazing world of campus life!
+
+Yuk, rapatkan barisan, kawal bersama, dan sukseskan perjalanan menuju masa depan!
+Let's sail, collaborate, and make waves together! ⛵⚓💙
+
+#Exposure2027
+#Exposure7.0
+#SetTheSailRideTheWave
+#PanitiaExposure7
+#IKABEQISragen</pre>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Caption tersalin!</div>
+
+  <script>
+    const canvas = document.getElementById("twibbon-canvas");
+    const ctx = canvas.getContext("2d");
+    const uploadInput = document.getElementById("twibbon-upload");
+    const zoomSlider = document.getElementById("twibbon-zoom");
+    const zoomValue = document.getElementById("zoom-value");
+    const resetBtn = document.getElementById("twibbon-reset");
+    const downloadBtn = document.getElementById("twibbon-download");
+    const statusEl = document.getElementById("twibbon-status");
+    const copyBtn = document.getElementById("copy-caption-btn");
+    const captionBox = document.getElementById("twibbon-caption");
+    const toast = document.getElementById("toast");
+
+    const frameImg = new Image();
+    frameImg.src = "twibbon-panitia.png";
+
+    let userImg = null;
+    let imgX = 0;
+    let imgY = 0;
+    let baseScale = 1;
+    let zoom = 1;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function drawTwibbon() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#e8f6fb";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (userImg) {
+        const scale = baseScale * zoom;
+        const drawW = userImg.width * scale;
+        const drawH = userImg.height * scale;
+        const drawX = (canvas.width - drawW) / 2 + imgX;
+        const drawY = (canvas.height - drawH) / 2 + imgY;
+        ctx.drawImage(userImg, drawX, drawY, drawW, drawH);
+      } else {
+        ctx.fillStyle = "#4b657d";
+        ctx.font = "600 34px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Pilih foto kamu dulu", canvas.width / 2, canvas.height / 2);
+      }
+
+      if (frameImg.complete && frameImg.naturalWidth > 0) {
+        ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    frameImg.onload = () => {
+      canvas.width = frameImg.naturalWidth || 1080;
+      canvas.height = frameImg.naturalHeight || 1080;
+      drawTwibbon();
+    };
+
+    frameImg.onerror = () => {
+      statusEl.textContent = "Frame twibbon-panitia.png belum ditemukan.";
+    };
+
+    uploadInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          userImg = img;
+          baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+          zoom = 1;
+          zoomSlider.value = "1";
+          zoomValue.textContent = "100%";
+          imgX = 0;
+          imgY = 0;
+          downloadBtn.disabled = false;
+          statusEl.textContent = "Foto dimuat! Geser & atur zoom sesuai keinginan.";
+          drawTwibbon();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    zoomSlider.addEventListener("input", (e) => {
+      zoom = parseFloat(e.target.value);
+      zoomValue.textContent = `${Math.round(zoom * 100)}%`;
+      drawTwibbon();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!userImg) return;
+      imgX = 0;
+      imgY = 0;
+      zoom = 1;
+      zoomSlider.value = "1";
+      zoomValue.textContent = "100%";
+      drawTwibbon();
+    });
+
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDrag(evt) {
+      if (!userImg) return;
+      isDragging = true;
+      const pos = getPointerPos(evt);
+      startX = pos.x - imgX;
+      startY = pos.y - imgY;
+    }
+
+    function onDrag(evt) {
+      if (!isDragging || !userImg) return;
+      evt.preventDefault();
+      const pos = getPointerPos(evt);
+      imgX = pos.x - startX;
+      imgY = pos.y - startY;
+      drawTwibbon();
+    }
+
+    function endDrag() {
+      isDragging = false;
+    }
+
+    canvas.addEventListener("mousedown", startDrag);
+    window.addEventListener("mousemove", onDrag);
+    window.addEventListener("mouseup", endDrag);
+
+    canvas.addEventListener("touchstart", startDrag, { passive: false });
+    canvas.addEventListener("touchmove", onDrag, { passive: false });
+    canvas.addEventListener("touchend", endDrag);
+
+    downloadBtn.addEventListener("click", () => {
+      if (!userImg) return;
+      const link = document.createElement("a");
+      link.download = "Twibbon-Panitia-Exposure-7.0.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      statusEl.textContent = "Twibbon tersimpan! Lanjut salin caption di bawah.";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = captionBox.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(captionBox);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand("copy");
+        sel.removeAllRanges();
+      }
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    });
+
+    drawTwibbon();
+  </script>
+</body>
+</html>
